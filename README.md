@@ -17,7 +17,7 @@ Un mod para Claude Code que pone un cangrejo pixelado cordobés al lado del chat
 - **Una franja de visor sobre el cuadro de texto,** un renglón que cierra cada pedido terminado y una línea de espera que dice cosas como «Pidiéndole un tema a la Mona» en vez de «Thinking».
 - **Un look para la app.** Superficies azul noche, acentos de neón y una ciudad de fondo detrás de la conversación, con el cangrejo en una terraza.
 - **Doce pilchas,** que se cambia solo cada cinco minutos o cuando se lo pedís, y un cangrejo que opina del laburo con tonada.
-- **Un tunga-tunga cortito** cuando termina una tarea con trabajo de verdad. Un comando lo apaga.
+- **Un tunga-tunga cortito** cuando termina una tarea con trabajo de verdad. Un comando lo apaga por esa sesión, y la opción `sound` del mod lo apaga para siempre.
 
 ![Los cuatro humores del cangrejo: dormido, trabajando bajo la lluvia, festejando con fuegos artificiales y con interferencia en rojo](docs/moods.png)
 
@@ -64,6 +64,7 @@ Para la terminal hay un tema de colores a juego en `themes/neo-cordoba.json`. Co
 | --- | --- | --- |
 | `language` | `es`, el castellano de Córdoba con el que nació el cangrejo, o `en` para inglés | `es` |
 | `name` | La etiqueta sobre tus propios mensajes | vacío, que muestra `VOS` (`YOU` en inglés) |
+| `sound` | `true` o `false`: si suena el tunga-tunga al terminar una tarea. Apagado, queda sólo el sonido propio de la app | `true` |
 
 El instalador las pregunta. Para cambiarlas después, editá `~/.claude/settings.json`:
 

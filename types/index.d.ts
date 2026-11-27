@@ -46,7 +46,7 @@ declare module 'claude-code' {
       outfit: Shaped<number>
       backdrop: Shaped<boolean>
       stats: Shaped<Stats>
-      sound: Shaped<boolean>
+      sound: Shaped<boolean | null>
       chatty: Shaped<boolean>
       context: Shaped<ContextUse>
     }

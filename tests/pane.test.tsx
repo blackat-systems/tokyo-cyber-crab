@@ -496,6 +496,52 @@ test('outside Windows the tunga-tunga plays through the engine, from the mod own
   expect(ran).toBe(0)
 })
 
+// Con la opción `sound` apagada el mod no suma su música: queda el sonido propio de la app.
+const SIN_SONIDO = { options: { language: 'es', sound: false } } as const
+const turnoConTrabajo = async ($: never, on: never) => {
+  const sonaron: unknown[] = []
+  const on_ = on as (event: string, hook: (...a: never[]) => unknown) => void
+  const $_ = $ as { tool: { call: (i: never) => Promise<unknown> }; turn: { complete: (i: never) => Promise<unknown> } }
+  let t = 1000
+  on_('clock.now', () => ({ value: (t += 250) }))
+  on_('clock.after', () => ({ value: undefined }))
+  on_('env.get', () => ({ value: 'Windows_NT' }))
+  on_('ui.place', () => ({ value: {} }))
+  on_('process.run', ((_: never, e: never) => {
+    sonaron.push(e)
+    return { value: { exitCode: 0, stdout: '', stderr: '' } }
+  }) as never)
+  on_('tool.call', () => ({ result: {} }))
+  on_('turn.complete', () => ({ text: 'listo' }))
+  await $_.tool.call({ tool: 'Read', file_path: 'a.ts' } as never)
+  await $_.turn.complete({ turnId: 't1', answer: 'listo', durationMs: 500, isAborted: false, reason: 'answer' } as never)
+  return sonaron
+}
+
+test('de fábrica, al terminar una tarea con trabajo suena el tunga-tunga', ES, async ($, on) => {
+  const sonaron = await turnoConTrabajo($ as never, on as never)
+  expect(sonaron.length).toBe(1)
+  expect(JSON.stringify(sonaron[0])).toContain('tunga.wav')
+})
+
+test('con el sonido apagado en las opciones, terminar una tarea no toca el tunga-tunga', SIN_SONIDO, async ($, on) => {
+  const sonaron = await turnoConTrabajo($ as never, on as never)
+  expect(sonaron.length).toBe(0)
+})
+
+test('apagado en las opciones, /cyber-sonido lo prende igual para esa sesión', SIN_SONIDO, async ($, on) => {
+  const ran: unknown[] = []
+  on('env.get', () => ({ value: 'Windows_NT' }))
+  on('process.run', (_, e) => {
+    ran.push(e)
+    return { value: { exitCode: 0, stdout: '', stderr: '' } } as never
+  })
+  // estaba apagado: el primer toque lo prende
+  expect(JSON.stringify(await $.command.run({ command: 'cyber-sonido' } as never))).toContain('prendido')
+  expect(ran.length).toBe(1)
+  expect(JSON.stringify(await $.command.run({ command: 'cyber-sonido' } as never))).toContain('apagado')
+})
+
 test('el cangrejo no opina solo: hay que prenderlo y avisa que gasta', ES, async $ => {
   const on_ = JSON.stringify(await $.command.run({ command: 'cangrejo-opina' } as never))
   expect(on_).toContain('opina')

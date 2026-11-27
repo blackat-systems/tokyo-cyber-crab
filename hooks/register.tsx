@@ -44,8 +44,10 @@ const agents = atom({ plugin: 'tokyo-crab', key: 'agents' } as const, [] as SubA
 const backdrop = atom({ plugin: 'tokyo-crab', key: 'backdrop' } as const, true, { shape: 'backdrop-1' })
 const NO_STATS: Stats = { prompts: 0, steps: 0, fails: 0, workMs: 0 }
 const stats = atom({ plugin: 'tokyo-crab', key: 'stats' } as const, NO_STATS, { shape: 'stats-1' })
-// El tunga-tunga al terminar una tarea. /cyber-sonido lo apaga y lo prende.
-const sound = atom({ plugin: 'tokyo-crab', key: 'sound' } as const, true, { shape: 'sound-1' })
+// El tunga-tunga al terminar una tarea. Si suena o no lo dice la opción `sound` del mod (prendido
+// de fábrica); /cyber-sonido lo cambia sólo para la sesión. `null`: nadie lo tocó en esta sesión,
+// vale la opción. La forma cambió (antes era sí o no, sin «sin tocar»): `sound-2`.
+const sound = atom({ plugin: 'tokyo-crab', key: 'sound' } as const, null as boolean | null, { shape: 'sound-2' })
 // Las secciones del panel, en el orden en que se ven. Están todas desplegadas, siempre: el panel
 // crece hacia abajo y se recorre con la ruedita. No hay nada que abrir ni cerrar (antes eran
 // tarjetas plegables, y un toque que la app no llegaba a atender dejaba el panel sin responder).
@@ -367,8 +369,8 @@ async function toggleOpinion($: EngineInterface, S: Strings) {
   return { text: isOn ? S.cmd.opinionOn : S.cmd.opinionOff }
 }
 
-async function toggleSound($: EngineInterface, S: Strings) {
-  const isOn = await update($, sound, v => !(v ?? true))
+async function toggleSound($: EngineInterface, S: Strings, soundDefault: boolean) {
+  const isOn = await update($, sound, v => !(v ?? soundDefault))
   if (isOn) void playTunga($)
   return { text: isOn ? S.cmd.soundOn : S.cmd.soundOff }
 }
@@ -386,6 +388,8 @@ export const register: Register = (on, options) => {
   const S = STRINGS[lang]
   // Cómo se firman los mensajes propios: el nombre elegido en las opciones, o «VOS» / «YOU».
   const who = (typeof options.name === 'string' && options.name.trim() !== '' ? options.name.trim() : S.you).toUpperCase()
+  // El tunga-tunga suena salvo que la opción `sound` esté apagada (llega como falso, o como el texto «false»).
+  const soundDefault = options.sound !== false && options.sound !== 'false'
   const outfitName = (i: number | undefined) => outfitNameOf(i, lang)
   let restTimer: { cancel: () => void } | undefined
   let quipTimer: { cancel: () => void } | undefined
@@ -459,8 +463,8 @@ export const register: Register = (on, options) => {
   on('command.run', { command: 'crab' }, $ => openPane($, S))
   on('command.run', { command: 'cangrejo-opina' }, $ => toggleOpinion($, S))
   on('command.run', { command: 'crab-talk' }, $ => toggleOpinion($, S))
-  on('command.run', { command: 'cyber-sonido' }, $ => toggleSound($, S))
-  on('command.run', { command: 'cyber-sound' }, $ => toggleSound($, S))
+  on('command.run', { command: 'cyber-sonido' }, $ => toggleSound($, S, soundDefault))
+  on('command.run', { command: 'cyber-sound' }, $ => toggleSound($, S, soundDefault))
   on('command.run', { command: 'cangrejo-ropa' }, $ => changeOutfit($, S, lang))
   on('command.run', { command: 'crab-outfit' }, $ => changeOutfit($, S, lang))
 
@@ -559,7 +563,7 @@ export const register: Register = (on, options) => {
         const id = `cierre-${turn}`
         closings.set(id, { ms: worked, steps: list.length, fails: list.filter(s => s.status === 'error').length })
         if ((await read($, backdrop)) !== false) void $.ui.place({ id }).catch(() => undefined)
-        if ((await read($, sound)) !== false) void playTunga($)
+        if (((await read($, sound)) ?? soundDefault) === true) void playTunga($)
         if ((await read($, chatty)) === true) {
           const did = groupSteps(list)
             .slice(-12)

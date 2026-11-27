@@ -17,7 +17,7 @@ A mod for Claude Code that puts a pixel crab from Córdoba, Argentina, next to y
 - **A visor strip above the prompt box,** a closing line under each finished request, and a waiting line that says things like "Asking La Mona for a song" instead of "Thinking".
 - **A look for the app.** Night-blue surfaces, neon accents, and a city skyline behind the conversation, with the crab on a rooftop.
 - **Twelve outfits,** changed every five minutes or on demand, and a crab that comments on the work in the voice of a Córdoba street corner.
-- **A short cuarteto riff,** the tunga-tunga, when a task with real work finishes. One command turns it off.
+- **A short cuarteto riff,** the tunga-tunga, when a task with real work finishes. One command turns it off for that session, and the mod's `sound` option turns it off for good.
 
 ![The four moods of the crab: asleep, working in the rain, celebrating with fireworks, and glitching in red](docs/moods.en.png)
 
@@ -66,6 +66,7 @@ For the terminal there is a matching color theme in `themes/neo-cordoba.json`. C
 | --- | --- | --- |
 | `language` | `es`, the Spanish of Córdoba the crab was born speaking, or `en` | `es` |
 | `name` | The tag above your own messages | empty, which shows `YOU` (`VOS` in Spanish) |
+| `sound` | `true` or `false`: whether the tunga-tunga plays when a task finishes. Off, only the app's own sound is left | `true` |
 
 The installer asks for them. To change them later, edit `~/.claude/settings.json`:
 

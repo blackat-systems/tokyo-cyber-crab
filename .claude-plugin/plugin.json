@@ -1,6 +1,6 @@
 {
   "name": "tokyo-crab",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Tokyo Cyber Crab: un panel en vivo con los pasos de Claude y un cangrejo pixelado, y un look de ciudad de neón para la app",
   "author": {
     "name": "Joa"
@@ -32,6 +32,12 @@
       "title": "Tu nombre / Your name",
       "description": "La etiqueta sobre tus propios mensajes. Vacío: VOS (YOU in English).",
       "default": ""
+    },
+    "sound": {
+      "type": "boolean",
+      "title": "Tunga-tunga al terminar / End-of-task riff",
+      "description": "El sonido cuartetero cuando termina una tarea. Apagado, queda sólo el sonido propio de la app. / The cuarteto riff when a task finishes. Off, only the app's own sound is left.",
+      "default": true
     }
   }
 }
